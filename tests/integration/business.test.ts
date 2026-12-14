@@ -180,7 +180,7 @@ test('P07–P10 conversion, catalog, durable import and report permissions', { t
         assert.equal(new Date(created.occurrences[1]!.startsAt).getTime() - new Date(created.occurrences[0]!.startsAt).getTime(), 86400000);
         assert.equal((await records.get(actor, 'accounts', record.id)).version, 1);
         const listed = await calendar.list(actor, 'accounts', record.id, { limit: 1 });
-        assert.equal(listed.items.length, 1); assert.equal(listed.nextCursor, 1); assert.equal(listed.canCreate, true); assert.equal(listed.canUpdate, true);
+        assert.equal(listed.items.length, 1); assert.equal(listed.nextCursor, null); assert.equal(listed.canCreate, true); assert.equal(listed.canUpdate, true);
         const second = created.occurrences[1]!, first = created.occurrences[0]!;
         const completed = await calendar.change(actor, 'accounts', record.id, created.id, { scope: 'completion', version: 1, occurrenceId: second.id, completed: true }, 'calendar-complete');
         assert.equal(completed.version, 2); assert.ok(completed.occurrences[1]!.completedAt);
@@ -195,13 +195,19 @@ test('P07–P10 conversion, catalog, durable import and report permissions', { t
         assert.ok(seriesChanged.occurrences[1]!.completedAt); assert.equal(seriesChanged.occurrences[2]!.title, 'پیگیری هفتگی');
         assert.equal(seriesChanged.occurrences[3]!.localStart, '2027-01-05T09:00');
         await assert.rejects(calendar.change(actor, 'accounts', record.id, created.id, { scope: 'series', version: 4,
-          schedule: { title: 'کاهش خطرناک', localStart: '2026-12-15T09:00', timezone: 'UTC', frequency: 'weekly', count: 1 } }, 'calendar-protected'), { code: 'PROTECTED_OCCURRENCE' });
+          schedule: { title: 'کاهش خطرناک', localStart: '2026-12-15T09:00', timezone: 'UTC', frequency: 'once', count: 1 } }, 'calendar-protected'), { code: 'PROTECTED_OCCURRENCE' });
         await assert.rejects(calendar.change(actor, 'accounts', record.id, created.id, { scope: 'completion', version: 3, occurrenceId: second.id, completed: false }, 'calendar-stale'), { code: 'VERSION_CONFLICT' });
         await assert.rejects(calendar.change(actor, 'accounts', record.id, created.id, { scope: 'occurrence', version: 4, occurrenceId: second.id,
           title: 'تغییر وظیفه انجام‌شده', localStart: '2026-12-21T09:00', timezone: 'UTC' }, 'calendar-completed-edit'), { code: 'TASK_COMPLETED' });
         const reopened = await calendar.change(actor, 'accounts', record.id, created.id, { scope: 'completion', version: 4, occurrenceId: second.id, completed: false }, 'calendar-reopen');
         assert.equal(reopened.version, 5); assert.equal(reopened.occurrences[1]!.completedAt, null);
         const event = await calendar.create(actor, 'accounts', record.id, { kind: 'event', schedule: { title: 'جلسه', localStart: '2026-12-16T11:00', timezone: 'UTC', frequency: 'once', count: 1 } }, 'calendar-event');
+        const firstPage = await calendar.list(actor, 'accounts', record.id, { limit: 1 });
+        assert.equal(firstPage.items[0]!.id, created.id);
+        assert.equal(firstPage.nextCursor, 1);
+        const lastPage = await calendar.list(actor, 'accounts', record.id, { limit: 1, after: firstPage.nextCursor });
+        assert.deepEqual(lastPage.items.map((item) => item.id), [event.id]);
+        assert.equal(lastPage.nextCursor, null);
         await assert.rejects(calendar.change(actor, 'accounts', record.id, event.id, { scope: 'completion', version: 1, occurrenceId: event.occurrences[0]!.id, completed: true }, 'event-completion'), { code: 'INVALID_INPUT' });
         for (const localStart of ['2026-11-01T01:30', '2026-03-08T02:30'])
           await assert.rejects(calendar.create(actor, 'accounts', record.id, { kind: 'event', schedule: { title: 'زمان نامعتبر', localStart, timezone: 'America/New_York', frequency: 'once', count: 1 } }, 'calendar-invalid-time'), { code: 'INVALID_LOCAL_TIME' });
@@ -216,7 +222,7 @@ test('P07–P10 conversion, catalog, durable import and report permissions', { t
         await assert.rejects(calendar.list(actor, 'accounts', record.id), { code: 'NOT_FOUND' });
         assert.equal(await identity.db.collection('crm_calendar_revisions').countDocuments({ seriesId: created.id }), 5);
         const audits = await identity.db.collection('identity_audit').find({ entityId: record.id, event: /^calendar\./ }).toArray();
-        assert.deepEqual(audits.map((audit) => audit.event), ['calendar.created', 'calendar.completion', 'calendar.occurrence', 'calendar.series', 'calendar.completion']);
+        assert.deepEqual(audits.map((audit) => audit.event), ['calendar.created', 'calendar.completion', 'calendar.occurrence', 'calendar.series', 'calendar.completion', 'calendar.created']);
       });
       await suite.test('conversion conditions validate against metadata and enforce source status, edit and masked-field permissions', async () => {
         const payload = { kind: 'conversion', key: 'qualifiedAccount', label: 'تبدیل مشروط', sourceModule: 'leads', sourceVersion: lead.version,
