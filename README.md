@@ -2,6 +2,8 @@
 
 **نسخهٔ ۰٫۱٫۰ در حال توسعه است | 0.1.0 · Work in progress**
 
+**[تور تصویری پنج صفحه با داده‌های ساختگی | Explore five CRM screens with sample data](https://meysamtofiq.github.io/MeysamTofiq/crm.html)**
+
 پیغامنشر یک CRM فارسی و راست‌به‌چپ است. مدیر می‌تواند ماژول و فرم بسازد، دسترسی تیم‌ها را تنظیم کند و برای داده‌های واردشده از Excel و CSV گزارش و داشبورد بسازد. کاربران می‌توانند برای پرونده‌ها یادداشت و پیوست ثبت کنند و تغییرات را دنبال کنند. موتور فرایند، تحلیل SLA و اتصال مالی هنوز تکمیل نشده‌اند.
 
 Payamnashr is a Persian, right-to-left CRM built with Next.js, TypeScript and MongoDB. Teams can define modules and forms, manage access, import CSV and XLSX records, and build reports and dashboards. Records support threaded notes, attachments and conversion rules. Workflow automation, SLA analysis and financial integration are still under development.
