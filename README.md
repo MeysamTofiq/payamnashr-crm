@@ -8,6 +8,51 @@ Payamnashr is a Persian, right-to-left CRM built with Next.js, TypeScript and Mo
 
 This standalone rewrite used [YetiForce CRM](https://github.com/YetiForceCompany/YetiForceCRM) as a reference. It runs without PHP.
 
+## تصاویر برنامه | Screenshots
+
+این تصاویر از اجرای آزمایشی با داده‌های ساختگی گرفته شده‌اند. برای دیدن هر صفحه، عنوانش را باز کنید.
+
+These screenshots show the development build with synthetic data. Expand a section to see more.
+
+![داشبورد گزارش‌ها و نمودارها | Reports and charts](docs/screenshots/dashboard.png)
+
+<details>
+<summary>مدیریت فرم‌ها و فیلدها | Form builder</summary>
+
+![تنظیم فرم و فیلدها | Form and field settings](docs/screenshots/form-builder.png)
+
+</details>
+
+<details>
+<summary>پروندهٔ مشتری و یادداشت‌ها | Customer record and notes</summary>
+
+![یادداشت‌های پرونده | Record notes](docs/screenshots/notes.png)
+
+</details>
+
+<details>
+<summary>کاتالوگ محصولات و واردسازی داده | Product catalog and data import</summary>
+
+![کاتالوگ محصولات | Product catalog](docs/screenshots/catalog.png)
+
+![نتیجهٔ واردسازی | Import results](docs/screenshots/import.png)
+
+</details>
+
+<details>
+<summary>نمای موبایل | Mobile views</summary>
+
+<p align="center">
+  <img src="docs/screenshots/mobile-dashboard.png" width="42%" alt="داشبورد موبایل | Mobile dashboard">
+  <img src="docs/screenshots/mobile-record.png" width="42%" alt="پرونده در موبایل | Mobile record view">
+</p>
+
+</details>
+
+**برای پیگیری مشتری، چه اطلاعاتی باید در اولین نگاه دیده شود؟** [پیشنهادتان را در Issues بنویسید](https://github.com/MeysamTofiq/payamnashr-crm/issues/new).
+
+Which details do you need first when following up with a customer? [Share feedback](https://github.com/MeysamTofiq/payamnashr-crm/issues/new) or [contact me on LinkedIn](https://www.linkedin.com/in/meysam-tofiq-4227862b9/).
+
 ### Local setup
 
 Use Node.js 24+ and put `mongod` on your PATH. Run `npm ci`, copy `.env.example` to `.env.local`, then run `npm run local:db`, `npm run runtime:init` and `npm run auth:bootstrap`. Start `npm run dev` and `npm run worker` in separate terminals. Open the temporary setup link saved in `.runtime/bootstrap-admin-url.txt`. The default web address is `http://127.0.0.1:3100`.
